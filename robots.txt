@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dannyboi90.github.io/weshandshenu-com-holding/sitemap.xml
