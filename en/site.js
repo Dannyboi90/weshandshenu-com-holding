@@ -32,9 +32,9 @@ function routeParts() {
   return {id:location.hash.slice(1).split('~')[0]};
 }
 function hashFor(id){ return '#'+(id||'top') }
-function navigate(id, replace=false) {
+function navigate(id, replace=false, from=null) {
   if(!activeDialog() && dialogFor(id)) {
-    opener = document.activeElement;
+    opener = from || document.activeElement;
     returnTo = routeParts().id;
   }
   const url=hashFor(id);
@@ -92,7 +92,7 @@ document.addEventListener('click', e=>{
   const a=e.target.closest('a[data-route]');
   if(!a || e.defaultPrevented || e.button || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  navigate(a.dataset.route,!!activeDialog());
+  navigate(a.dataset.route,!!activeDialog(),a);
 });
 all('[data-close]').forEach(b=>b.addEventListener('click',dismiss));
 all('dialog').forEach(d=>{
@@ -136,6 +136,11 @@ all('.quick').forEach(box=>{
     all('[data-choice]',box).forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
     $('.success',box).hidden=!correct;
     $('.retry',box).hidden=correct;
+  });
+  $('[data-reset-quick]',box)?.addEventListener('click',()=>{
+    all('[data-choice]',box).forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('wrong')});
+    $('.success',box).hidden=true;$('.retry',box).hidden=true;
+    $('[data-choice]',box).focus();
   });
 });
 function renderExercise(){
@@ -208,7 +213,7 @@ $('#again').onclick=()=>advance(0);
 
 // Main illustration, task list and practice guides share one drawing per topic.
 // A reader chooses the next feature. There is no timer.
-const features=[["link", ["Who can open", "this link?", "You sent the link. Did you give them access? Try it with two test accounts and see who gets in."]], ["check-the-date", ["Did AI get", "it right?", "The date looks right. The instructions changed. Can you catch the mistake before you hit send?"]], ["pencil-price", ["Which pack", "wins?", "Six pencils for 12 riyals or ten for 15? There’s a quick way to compare the price of one pencil."]], ["two-reminders", ["Why did it", "ring twice?", "You set one due date and got two reminders. Follow the clues to find out what happened."]], ["still-open", ["Still got", "access?", "You removed a link, but the file still opens. Find the other ways someone might get in."]], ["existing-access", ["Just the", "link?", "Your teammate already has access. Send a shortcut without giving anyone else permission."]]];
+const features=[["link",["Who can open","this link?","You sent the link. Did you give them access? Try it with two test accounts and see who gets in."]],["check-the-date",["Did AI get","it right?","The date looks right. The instructions changed. Can you catch the mistake before you hit send?"]],["pencil-price",["Which pack","wins?","Six pencils for 12 riyals or ten for 15? There’s a quick way to compare the price of one pencil."]],["two-reminders",["Why did it","ring twice?","You set one due date and got two reminders. Follow the clues to find out what happened."]],["still-open",["Still got","access?","You removed a link, but the file still opens. Find the other ways someone might get in."]],["existing-access",["Just the","link?","Your teammate already has access. Send a shortcut without giving anyone else permission."]],["discount-comparison",["Which discount","saves more?","A backpack costs 80 riyals. Compare a fixed discount with a percentage."]],["bits-and-bytes",["Bits or","bytes?","A 100 MB file and a 40 Mb/s connection. How long does the download take?"]],["check-the-ninety",["Is 90%","a guarantee?","18 correct answers out of 20. What can we really say about the next answer?"]]];
 
 const heroArt=$('.hero figure img'),mainLink=$('.hero .btn'),moreLink=$('.hero .textlink');
 const rowArt={};
@@ -261,7 +266,7 @@ function lessonFlags(){
 }
 function restoreLesson(){
  const code=location.hash.split('~')[1];
- if(!code || !/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code))return;
+ if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-8][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
  feature(Number(code[0]));
  exercise.stage=Number(code[1]);
  exercise.grants=[code[2]==='1',code[3]==='1'];
@@ -269,7 +274,7 @@ function restoreLesson(){
  exercise.answer=['','correct','wrong'][Number(code[5])];
  all('.quick').forEach((box,k)=>{
   const choice=code[k+6];
-  if(choice!=='x') $('[data-choice="'+choice+'"]',box).click();
+  if(choice && choice!=='x') $('[data-choice="'+choice+'"]',box)?.click();
  });
  try{ history.replaceState(null,'',location.hash.split('~')[0]) }catch{}
 }

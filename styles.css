@@ -248,3 +248,13 @@ html[dir=rtl] .cast-position{font:700 15px/1.55 var(--arabic)}
 .about .story h2{grid-row:span 2;max-width:13ch}
 .about .story p{margin:0;max-width:55ch}
 @media(max-width:740px){.about .story{display:flex;flex-direction:column;gap:18px}.about .story h2{max-width:none}}
+
+/* Additional short lessons. Keep a visible text result with every optional diagram. */
+.new-quick .quiz-reset{margin-block-start:1rem;min-height:44px;padding:.5em .9em;width:max-content;max-width:100%}
+.lesson-take{margin-block:1.3rem;overflow-wrap:anywhere}
+.result-grid{padding:1rem;border:1px solid var(--line);border-radius:var(--curve);margin-block:1.2rem}
+.result-grid figcaption{font-weight:650;margin-block-end:.7rem}
+.result-grid .tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.35rem;max-width:22rem}
+.result-grid .tiles span{display:grid;place-items:center;aspect-ratio:1.25;border:2px solid var(--ink);border-radius:6px;color:#fff8ea;font-weight:bold}
+.right-tile{background:#006747}.wrong-tile{background:#90233b}
+@media(max-width:365px){.result-grid{padding:.55rem}.new-quick .choices button{overflow-wrap:anywhere}}
