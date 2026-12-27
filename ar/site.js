@@ -32,9 +32,9 @@ function routeParts() {
   return {id:location.hash.slice(1).split('~')[0]};
 }
 function hashFor(id){ return '#'+(id||'top') }
-function navigate(id, replace=false) {
+function navigate(id, replace=false, from=null) {
   if(!activeDialog() && dialogFor(id)) {
-    opener = document.activeElement;
+    opener = from || document.activeElement;
     returnTo = routeParts().id;
   }
   const url=hashFor(id);
@@ -92,7 +92,7 @@ document.addEventListener('click', e=>{
   const a=e.target.closest('a[data-route]');
   if(!a || e.defaultPrevented || e.button || e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
   e.preventDefault();
-  navigate(a.dataset.route,!!activeDialog());
+  navigate(a.dataset.route,!!activeDialog(),a);
 });
 all('[data-close]').forEach(b=>b.addEventListener('click',dismiss));
 all('dialog').forEach(d=>{
@@ -136,6 +136,11 @@ all('.quick').forEach(box=>{
     all('[data-choice]',box).forEach(b=>b.setAttribute('aria-pressed',String(btn===b)));
     $('.success',box).hidden=!correct;
     $('.retry',box).hidden=correct;
+  });
+  $('[data-reset-quick]',box)?.addEventListener('click',()=>{
+    all('[data-choice]',box).forEach(b=>{b.setAttribute('aria-pressed','false');b.classList.remove('wrong')});
+    $('.success',box).hidden=true;$('.retry',box).hidden=true;
+    $('[data-choice]',box).focus();
   });
 });
 function renderExercise(){
@@ -208,7 +213,7 @@ $('#again').onclick=()=>advance(0);
 
 // Main illustration, task list and practice guides share one drawing per topic.
 // A reader chooses the next feature. There is no timer.
-const features=[["link", ["من يقدر يفتح", "الرابط؟", "أرسلت الرابط، بس هل أعطيتهم صلاحية؟ جرّبه بحسابين افتراضيين وشف من يقدر يفتح الملف."]], ["check-the-date", ["هل الملخّص", "صحيح؟", "التاريخ صحيح، بس المطلوب تغيّر. تقدر تكتشف الغلط قبل ما تضغط على إرسال؟"]], ["pencil-price", ["أي علبة", "أوفر؟", "٦ أقلام بـ١٢ ريال أو ١٠ أقلام بـ١٥ ريال؟ جرّب طريقة سريعة لمقارنة سعر القلم الواحد."]], ["two-reminders", ["ليش التذكير", "جا مرتين؟", "حدّدت موعد واحد، ووصلك تذكيران. تتبّع الرسالتين وشوف من وين جت كل وحدة."]], ["still-open", ["ليش الملف", "لسّه يفتح؟", "حذفت الرابط، ومع كذا الملف يفتح. تعرّف على الطرق الثانية اللي تعطي الشخص صلاحية."]], ["existing-access", ["ترسل بس", "الرابط؟", "زميلك عنده صلاحية من قبل. تعلّم كيف ترسل له الرابط من دون ما تعطي أحد ثاني صلاحية."]]];
+const features=[["link",["من يقدر يفتح","الرابط؟","أرسلت الرابط، بس هل أعطيتهم صلاحية؟ جرّبه بحسابين افتراضيين وشف من يقدر يفتح الملف."]],["check-the-date",["هل الملخّص","صحيح؟","التاريخ صحيح، بس المطلوب تغيّر. تقدر تكتشف الغلط قبل ما تضغط على إرسال؟"]],["pencil-price",["أي علبة","أوفر؟","٦ أقلام بـ١٢ ريال أو ١٠ أقلام بـ١٥ ريال؟ جرّب طريقة سريعة لمقارنة سعر القلم الواحد."]],["two-reminders",["ليش التذكير","جا مرتين؟","حدّدت موعد واحد، ووصلك تذكيران. تتبّع الرسالتين وشوف من وين جت كل وحدة."]],["still-open",["ليش الملف","لسّه يفتح؟","حذفت الرابط، ومع كذا الملف يفتح. تعرّف على الطرق الثانية اللي تعطي الشخص صلاحية."]],["existing-access",["ترسل بس","الرابط؟","زميلك عنده صلاحية من قبل. تعلّم كيف ترسل له الرابط من دون ما تعطي أحد ثاني صلاحية."]],["discount-comparison",["أي خصم","أوفر؟","شنطة ظهر بـ٨٠ ريال. قارن خصم ثابت بالريال مع خصم بالنسبة."]],["bits-and-bytes",["بت ولا","بايت؟","ملف ١٠٠ ميغابايت واتصال ٤٠ ميغابت بالثانية. كم يستغرق التنزيل؟"]],["check-the-ninety",["نتيجة ٩٠٪","ضمان؟","١٨ إجابة صحيحة من ٢٠. وش نقدر نقول عن الجواب الجاي؟"]]];
 
 const heroArt=$('.hero figure img'),mainLink=$('.hero .btn'),moreLink=$('.hero .textlink');
 const rowArt={};
@@ -261,7 +266,7 @@ function lessonFlags(){
 }
 function restoreLesson(){
  const code=location.hash.split('~')[1];
- if(!code || !/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code))return;
+ if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-8][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
  feature(Number(code[0]));
  exercise.stage=Number(code[1]);
  exercise.grants=[code[2]==='1',code[3]==='1'];
@@ -269,7 +274,7 @@ function restoreLesson(){
  exercise.answer=['','correct','wrong'][Number(code[5])];
  all('.quick').forEach((box,k)=>{
   const choice=code[k+6];
-  if(choice!=='x') $('[data-choice="'+choice+'"]',box).click();
+  if(choice && choice!=='x') $('[data-choice="'+choice+'"]',box)?.click();
  });
  try{ history.replaceState(null,'',location.hash.split('~')[0]) }catch{}
 }
