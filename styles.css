@@ -244,10 +244,6 @@ html[dir=rtl] .cast-position{font:700 15px/1.55 var(--arabic)}
 
 .lang{color:inherit;text-decoration:none}.tools .lang{font-weight:600}
 
-.about .story{display:grid;grid-template-columns:40% minmax(0,1fr);gap:20px 6%;align-items:start}
-.about .story h2{grid-row:span 2;max-width:13ch}
-.about .story p{margin:0;max-width:55ch}
-@media(max-width:740px){.about .story{display:flex;flex-direction:column;gap:18px}.about .story h2{max-width:none}}
 
 /* Additional short lessons. Keep a visible text result with every optional diagram. */
 .new-quick .quiz-reset{margin-block-start:1rem;min-height:44px;padding:.5em .9em;width:max-content;max-width:100%}
@@ -258,3 +254,72 @@ html[dir=rtl] .cast-position{font:700 15px/1.55 var(--arabic)}
 .result-grid .tiles span{display:grid;place-items:center;aspect-ratio:1.25;border:2px solid var(--ink);border-radius:6px;color:#fff8ea;font-weight:bold}
 .right-tile{background:#006747}.wrong-tile{background:#90233b}
 @media(max-width:365px){.result-grid{padding:.55rem}.new-quick .choices button{overflow-wrap:anywhere}}
+
+/* Topic picker. Each tile is a printed label; the chosen one becomes a speech bubble. */
+.topics{list-style:none;padding:0;margin:0 0 clamp(30px,3vw,42px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.6vw,24px)}
+.topic{position:relative;display:flex;flex-direction:column;height:100%;border:2.5px solid var(--ink);border-radius:var(--curve);text-decoration:none;--tint:var(--honey)}
+.topic.files{--tint:#91e3bf}.topic.tech{--tint:#ff96aa}.topic.ai{--tint:#cfe6f5}
+.topic img{width:86%;margin:10px auto 6px}
+.topic-label{flex:1;display:flex;flex-direction:column;gap:6px;padding:14px 16px 16px;background:var(--tint);border-top:2.5px solid var(--ink);border-radius:0 0 8px 8px}
+.topic-name{font:700 clamp(21px,1.9vw,29px)/1.12 var(--display);letter-spacing:-.045em}
+.topic-about{font-size:16px;line-height:1.4}
+.topic-count{font-size:16px;font-weight:650;margin-top:auto}
+.topic:hover{color:inherit}.topic:hover .topic-name{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.14em}
+.topic[aria-current]{box-shadow:0 0 0 2.5px var(--ink)}
+.topic[aria-current]:before,.topic[aria-current]:after{content:"";position:absolute;top:100%;inset-inline-start:34px;width:34px;height:26px;background:var(--ink);clip-path:polygon(0 0,100% 0,18% 100%)}
+.topic[aria-current]:after{width:24px;height:17px;inset-inline-start:39px;margin-top:-3px;background:var(--tint)}
+html[dir=rtl] .topic[aria-current]:before,html[dir=rtl] .topic[aria-current]:after{clip-path:polygon(0 0,100% 0,82% 100%)}
+html[dir=rtl] .topic-name{font-family:var(--arabic);font-size:clamp(19px,1.6vw,24px);line-height:1.5}
+html[dir=rtl] .topic-about,html[dir=rtl] .topic-count{line-height:1.7}
+.lessons-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:6px 10px}
+.lessons-head h3{font-size:clamp(26px,2.5vw,38px)}
+.lessons+.lessons{margin-block-start:28px}
+.lessons:focus{outline:0}
+.tease{display:flex;align-items:center;justify-content:space-between;gap:12px 40px;flex-wrap:wrap;padding-block:clamp(24px,3vw,40px)}
+.tease p{font-size:clamp(18px,1.52vw,22px);max-width:60ch}
+
+/* Moments: things people actually mutter. Each opens the lesson that answers it. */
+.moments{display:grid;grid-template-columns:32% minmax(0,1fr);gap:20px 6%;padding-block:clamp(36px,4.5vw,66px)}
+.moments ul{list-style:none;margin:0;padding:0}
+.moments a{display:flex;align-items:baseline;justify-content:space-between;gap:8px 28px;padding-block:16px;text-decoration:none;color:inherit}
+.moments li+li{border-top:1.5px solid var(--line)}
+.moments li:first-child a{padding-block-start:4px}
+.moment-line{font-size:clamp(19px,1.75vw,25px);font-weight:600;line-height:1.35;max-width:44ch}
+html[dir=rtl] .moment-line{line-height:1.7}
+.moment-go{flex:none;font-weight:650;color:var(--accent);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.23em}
+.moments a:hover .moment-line{color:var(--accent)}
+
+/* About page */
+.mast nav [aria-current=page]{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.35em;text-decoration-color:var(--honey)}
+.about-lead{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,80px);align-items:center;padding-block:clamp(36px,5vw,76px)}
+.about-page h1{font-size:clamp(42px,6vw,90px);line-height:1;text-wrap:balance}
+html[dir=rtl].about-page h1,html[dir=rtl] .about-page h1{font-size:clamp(36px,5vw,74px);line-height:1.4}
+.about-lead p{font-size:clamp(19px,1.7vw,25px);font-weight:500;line-height:1.5;max-width:36ch;margin-block-start:1.3em}
+html[dir=rtl] .about-lead p{line-height:1.85}
+.about-lead img{width:100%}
+.about-why{display:grid;grid-template-columns:40% minmax(0,1fr);gap:20px 6%}
+.about-page .band p{max-width:60ch}
+.about-why p{font-size:clamp(18px,1.52vw,22px)}.about-why p+p{margin-block-start:1em}
+.about-page .about-why .about-free{background:var(--accent);color:var(--paper);font-weight:650;padding:18px 22px;border-radius:var(--curve);margin-block-start:1.5em}
+.about-places dl{margin:clamp(24px,3vw,44px) 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3.5vw,56px)}
+.about-places dt{font:700 clamp(28px,2.9vw,44px)/1.15 var(--display);letter-spacing:-.05em;padding-block-end:12px;margin-block-end:14px;border-bottom:8px solid var(--honey)}
+.about-places div:nth-child(2) dt{border-color:var(--focus)}.about-places div:nth-child(3) dt{border-color:var(--accent)}
+html[dir=rtl] .about-places dt{font-family:var(--arabic);line-height:1.5}
+.about-places dd{margin:0;max-width:38ch}
+.about-next{display:grid;grid-template-columns:40% minmax(0,1fr);gap:20px 6%}
+.about-next ul{list-style:none;margin:22px 0 0;padding:0}
+.about-next li{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:4px 24px;padding-block:14px;border-top:1.5px solid var(--line)}
+.about-how{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);gap:clamp(24px,5vw,80px);align-items:center}
+.about-how .btn{display:inline-flex;margin-block-start:24px}
+.about-how .steps{max-width:60ch}
+@media(max-width:960px){.topics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ /* In two rows the top tiles' tails would point at another topic. */
+ .topics li:nth-child(-n+2) .topic[aria-current]:before,.topics li:nth-child(-n+2) .topic[aria-current]:after{content:none}}
+@media(max-width:740px){
+ .topics{gap:12px;margin-block-end:30px}.topic-label{padding:10px 12px 12px;gap:4px}
+ .topic-name{font-size:20px}html[dir=rtl] .topic-name{font-size:17px}
+ .topic-about,.topic-count{font-size:15px}
+ .about-lead,.about-why,.about-how,.about-next,.about-next li,.about-places dl,.moments{grid-template-columns:minmax(0,1fr)}
+ .moments a{flex-direction:column;align-items:flex-start}
+ .about-lead img,.about-how img{width:min(100%,360px);margin-inline:auto}
+}
