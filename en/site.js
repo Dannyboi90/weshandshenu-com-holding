@@ -104,7 +104,8 @@ all('dialog').forEach(d=>{
 });
 window.addEventListener('hashchange',route);
 
-const search=$('#search'), rows=all('.row');
+const search=$('#search'), rows=all('.row'), groups=all('.lessons'), tiles=all('.topic');
+let topic='';
 const taskIds = rows.map(a=>a.dataset.route);
 const exercise={stage:0, grants:[false,false], checked:false, answer:''};
 function dialogFor(id){return [...taskIds,'practice'].includes(id)?document.getElementById(id):null}
@@ -117,15 +118,26 @@ function filter(){
     row.hidden=!tokens.every(word=>corpus.includes(word));
     if(!row.hidden) count++;
   });
+  // A search looks in every topic. Otherwise only the chosen topic is open.
+  const searching=!!normalize(search.value);
+  groups.forEach(g=>{g.hidden=searching?!$('.row:not([hidden])',g):g.id!==topic});
+  tiles.forEach(t=>{
+    if(!searching && t.dataset.route===topic) t.setAttribute('aria-current','true');
+    else t.removeAttribute('aria-current');
+  });
   $('#empty').hidden=!!count;
-  $('#filtered').textContent=(count+' results');
+  $('#filtered').textContent=searching?(count===1?'1 lesson found':count+' lessons found'):'';
 }
 search.addEventListener('input',filter);
 $('#clear').onclick=()=>{search.value='';filter();search.focus()};
 function renderPage(id){
+  if(groups.some(g=>g.id===id)){
+    topic=id;
+    search.value='';
+  } else if(['','top','tasks','about'].includes(id)) topic='';
   const title=baseTitle;
   document.title=taskIds.includes(id)?$('h2',dialogFor(id)).textContent+' | '+('Wesh & Shenu'):title;
-  search.placeholder=('Find a task');
+  search.placeholder=('Find a lesson');
   filter();
   if(id==='practice') renderExercise();
 }
@@ -213,18 +225,17 @@ $('#again').onclick=()=>advance(0);
 
 // Main illustration, task list and practice guides share one drawing per topic.
 // A reader chooses the next feature. There is no timer.
-const features=[["link",["Who can open","this link?","You sent the link. Did you give them access? Try it with two test accounts and see who gets in."]],["check-the-date",["Did AI get","it right?","The date looks right. The instructions changed. Can you catch the mistake before you hit send?"]],["pencil-price",["Which pack","wins?","Six pencils for 12 riyals or ten for 15? There’s a quick way to compare the price of one pencil."]],["two-reminders",["Why did it","ring twice?","You set one due date and got two reminders. Follow the clues to find out what happened."]],["still-open",["Still got","access?","You removed a link, but the file still opens. Find the other ways someone might get in."]],["existing-access",["Just the","link?","Your teammate already has access. Send a shortcut without giving anyone else permission."]],["discount-comparison",["Which discount","saves more?","A backpack costs 80 riyals. Compare a fixed discount with a percentage."]],["bits-and-bytes",["Bits or","bytes?","A 100 MB file and a 40 Mb/s connection. How long does the download take?"]],["check-the-ninety",["Is 90%","a guarantee?","18 correct answers out of 20. What can we really say about the next answer?"]]];
+const features=[["welcome",["Go ahead,", "ask “what?”", "Everybody nods along to sale prices, shared files, and AI. Here you get to stop, poke at it, and find out how it works. Each lesson takes a couple of minutes."]],["link",["Who can open","this link?","You sent the link. Did you give them access? Try it with two test accounts and see who gets in."]],["check-the-date",["Did AI get","it right?","The date looks right. The instructions changed. Can you catch the mistake before you hit send?"]],["pencil-price",["Which pack","wins?","Six pencils for 12 riyals or ten for 15? There’s a quick way to compare the price of one pencil."]],["two-reminders",["Why did it","ring twice?","You set one due date and got two reminders. Follow the clues to find out what happened."]],["still-open",["Still got","access?","You removed a link, but the file still opens. Find the other ways someone might get in."]],["existing-access",["Just the","link?","Your teammate already has access. Send a shortcut without giving anyone else permission."]],["discount-comparison",["Which discount","saves more?","A backpack costs 80 riyals. Compare a fixed discount with a percentage."]],["bits-and-bytes",["Bits or","bytes?","A 100 MB file and a 40 Mb/s connection. How long does the download take?"]],["check-the-ninety",["Is 90%","a guarantee?","18 correct answers out of 20. What can we really say about the next answer?"]]];
 
 const heroArt=$('.hero figure img'),mainLink=$('.hero .btn'),moreLink=$('.hero .textlink');
-const rowArt={};
+const rowArt={welcome:heroArt.src};
 let showing=0;
-const leadThumb=$('.row[data-route="link"] .cast');
-leadThumb.src=heroArt.src;
 for(const row of rows){
   const id=row.dataset.route, picture=$('.cast',row);
   rowArt[id]=picture.src;
   const art=picture.cloneNode();
   art.className='story-art';
+  art.removeAttribute('loading');
   const guide=dialogFor(id);
   const heading=$('h2',guide);
   const head=document.createElement('div');
@@ -233,26 +244,38 @@ for(const row of rows){
   head.append(heading,art);
 }
 const mini=heroArt.cloneNode();
+mini.src=rowArt.link;
 mini.removeAttribute('fetchpriority');
 mini.className='mini-cast';
 $('#progress').before(mini);
+// The welcome's second link opens a different lesson each time.
+let surprise='';
+function anyLesson(){
+  const others=taskIds.filter(id=>id!==surprise);
+  return surprise=others[Math.floor(Math.random()*others.length)];
+}
 function feature(delta){
   showing=(showing+delta+features.length)%features.length;
   const [id,strings]=features[showing];
   heroArt.src=rowArt[id];
-  const front=showing===0;
+  const welcome=id==='welcome', practice=id==='link';
   const title=$('#intro > span');
   title.firstChild.nodeValue=strings[0];
   $('.highlight',title).textContent=strings[1];
   $('.hero-copy p > span').textContent=strings[2];
-  $('span',moreLink).textContent=(front?'Read the steps':'Browse tasks');
+  $('span',mainLink).textContent=welcome?'Pick a topic':'Try the lesson';
+  $('span',moreLink).textContent=welcome?'Surprise me':practice?'Read the steps':'See all topics';
   $('.cast-position span').textContent=((showing+1)+' / '+features.length);
-  mainLink.dataset.route=front?'practice':id;
-  moreLink.dataset.route=front?'link':'tasks';
+  mainLink.dataset.route=welcome?'tasks':practice?'practice':id;
+  moreLink.dataset.route=welcome?anyLesson():practice?'link':'tasks';
   for(const a of [mainLink,moreLink]) a.href=hashFor(a.dataset.route);
-  $('.hero').classList.toggle('other-feature',!front);
+  $('.hero').classList.toggle('other-feature',!welcome && !practice);
   $('.cast-note').textContent=strings[0]+' '+strings[1];
 }
+moreLink.addEventListener('click',()=>setTimeout(()=>{
+  if(features[showing][0]==='welcome'){ moreLink.dataset.route=anyLesson(); moreLink.href=hashFor(moreLink.dataset.route); }
+}));
+moreLink.dataset.route=anyLesson();
 $('#feature-next').onclick=()=>feature(1);
 $('#feature-prev').onclick=()=>feature(-1);
 $('.cast-nav').hidden=false;
@@ -266,7 +289,7 @@ function lessonFlags(){
 }
 function restoreLesson(){
  const code=location.hash.split('~')[1];
- if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-8][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
+ if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-9][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
  feature(Number(code[0]));
  exercise.stage=Number(code[1]);
  exercise.grants=[code[2]==='1',code[3]==='1'];

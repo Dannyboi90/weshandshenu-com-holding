@@ -104,7 +104,8 @@ all('dialog').forEach(d=>{
 });
 window.addEventListener('hashchange',route);
 
-const search=$('#search'), rows=all('.row');
+const search=$('#search'), rows=all('.row'), groups=all('.lessons'), tiles=all('.topic');
+let topic='';
 const taskIds = rows.map(a=>a.dataset.route);
 const exercise={stage:0, grants:[false,false], checked:false, answer:''};
 function dialogFor(id){return [...taskIds,'practice'].includes(id)?document.getElementById(id):null}
@@ -117,15 +118,26 @@ function filter(){
     row.hidden=!tokens.every(word=>corpus.includes(word));
     if(!row.hidden) count++;
   });
+  // A search looks in every topic. Otherwise only the chosen topic is open.
+  const searching=!!normalize(search.value);
+  groups.forEach(g=>{g.hidden=searching?!$('.row:not([hidden])',g):g.id!==topic});
+  tiles.forEach(t=>{
+    if(!searching && t.dataset.route===topic) t.setAttribute('aria-current','true');
+    else t.removeAttribute('aria-current');
+  });
   $('#empty').hidden=!!count;
-  $('#filtered').textContent=('عدد النتائج '+count.toLocaleString('ar-SA'));
+  $('#filtered').textContent=searching?('عدد الدروس '+count.toLocaleString('ar-SA')):'';
 }
 search.addEventListener('input',filter);
 $('#clear').onclick=()=>{search.value='';filter();search.focus()};
 function renderPage(id){
+  if(groups.some(g=>g.id===id)){
+    topic=id;
+    search.value='';
+  } else if(['','top','tasks','about'].includes(id)) topic='';
   const title=baseTitle;
   document.title=taskIds.includes(id)?$('h2',dialogFor(id)).textContent+' | '+('وش وشنو'):title;
-  search.placeholder=('ابحث عن مهمة');
+  search.placeholder=('ابحث عن درس');
   filter();
   if(id==='practice') renderExercise();
 }
@@ -213,18 +225,17 @@ $('#again').onclick=()=>advance(0);
 
 // Main illustration, task list and practice guides share one drawing per topic.
 // A reader chooses the next feature. There is no timer.
-const features=[["link",["من يقدر يفتح","الرابط؟","أرسلت الرابط، بس هل أعطيتهم صلاحية؟ جرّبه بحسابين افتراضيين وشف من يقدر يفتح الملف."]],["check-the-date",["هل الملخّص","صحيح؟","التاريخ صحيح، بس المطلوب تغيّر. تقدر تكتشف الغلط قبل ما تضغط على إرسال؟"]],["pencil-price",["أي علبة","أوفر؟","٦ أقلام بـ١٢ ريال أو ١٠ أقلام بـ١٥ ريال؟ جرّب طريقة سريعة لمقارنة سعر القلم الواحد."]],["two-reminders",["ليش التذكير","جا مرتين؟","حدّدت موعد واحد، ووصلك تذكيران. تتبّع الرسالتين وشوف من وين جت كل وحدة."]],["still-open",["ليش الملف","لسّه يفتح؟","حذفت الرابط، ومع كذا الملف يفتح. تعرّف على الطرق الثانية اللي تعطي الشخص صلاحية."]],["existing-access",["ترسل بس","الرابط؟","زميلك عنده صلاحية من قبل. تعلّم كيف ترسل له الرابط من دون ما تعطي أحد ثاني صلاحية."]],["discount-comparison",["أي خصم","أوفر؟","شنطة ظهر بـ٨٠ ريال. قارن خصم ثابت بالريال مع خصم بالنسبة."]],["bits-and-bytes",["بت ولا","بايت؟","ملف ١٠٠ ميغابايت واتصال ٤٠ ميغابت بالثانية. كم يستغرق التنزيل؟"]],["check-the-ninety",["نتيجة ٩٠٪","ضمان؟","١٨ إجابة صحيحة من ٢٠. وش نقدر نقول عن الجواب الجاي؟"]]];
+const features=[["welcome",["لا تستحي،", "اسأل «وش؟»", "كلنا نهز راسنا إذا جا طاري الخصومات والملفات والذكاء الاصطناعي. هنا توقف، وتجرّب بنفسك، وتفهم كيف تشتغل. الدرس ما ياخذ إلا دقيقتين ثلاث."]],["link",["من يقدر يفتح","الرابط؟","أرسلت الرابط، بس هل أعطيتهم صلاحية؟ جرّبه بحسابين افتراضيين وشف من يقدر يفتح الملف."]],["check-the-date",["هل الملخّص","صحيح؟","التاريخ صحيح، بس المطلوب تغيّر. تقدر تكتشف الغلط قبل ما تضغط على إرسال؟"]],["pencil-price",["أي علبة","أوفر؟","٦ أقلام بـ١٢ ريال أو ١٠ أقلام بـ١٥ ريال؟ جرّب طريقة سريعة لمقارنة سعر القلم الواحد."]],["two-reminders",["ليش التذكير","جا مرتين؟","حدّدت موعد واحد، ووصلك تذكيران. تتبّع الرسالتين وشوف من وين جت كل وحدة."]],["still-open",["ليش الملف","لسّه يفتح؟","حذفت الرابط، ومع كذا الملف يفتح. تعرّف على الطرق الثانية اللي تعطي الشخص صلاحية."]],["existing-access",["ترسل بس","الرابط؟","زميلك عنده صلاحية من قبل. تعلّم كيف ترسل له الرابط من دون ما تعطي أحد ثاني صلاحية."]],["discount-comparison",["أي خصم","أوفر؟","شنطة ظهر بـ٨٠ ريال. قارن خصم ثابت بالريال مع خصم بالنسبة."]],["bits-and-bytes",["بت ولا","بايت؟","ملف ١٠٠ ميغابايت واتصال ٤٠ ميغابت بالثانية. كم يستغرق التنزيل؟"]],["check-the-ninety",["نتيجة ٩٠٪","ضمان؟","١٨ إجابة صحيحة من ٢٠. وش نقدر نقول عن الجواب الجاي؟"]]];
 
 const heroArt=$('.hero figure img'),mainLink=$('.hero .btn'),moreLink=$('.hero .textlink');
-const rowArt={};
+const rowArt={welcome:heroArt.src};
 let showing=0;
-const leadThumb=$('.row[data-route="link"] .cast');
-leadThumb.src=heroArt.src;
 for(const row of rows){
   const id=row.dataset.route, picture=$('.cast',row);
   rowArt[id]=picture.src;
   const art=picture.cloneNode();
   art.className='story-art';
+  art.removeAttribute('loading');
   const guide=dialogFor(id);
   const heading=$('h2',guide);
   const head=document.createElement('div');
@@ -233,26 +244,38 @@ for(const row of rows){
   head.append(heading,art);
 }
 const mini=heroArt.cloneNode();
+mini.src=rowArt.link;
 mini.removeAttribute('fetchpriority');
 mini.className='mini-cast';
 $('#progress').before(mini);
+// The welcome's second link opens a different lesson each time.
+let surprise='';
+function anyLesson(){
+  const others=taskIds.filter(id=>id!==surprise);
+  return surprise=others[Math.floor(Math.random()*others.length)];
+}
 function feature(delta){
   showing=(showing+delta+features.length)%features.length;
   const [id,strings]=features[showing];
   heroArt.src=rowArt[id];
-  const front=showing===0;
+  const welcome=id==='welcome', practice=id==='link';
   const title=$('#intro > span');
   title.firstChild.nodeValue=strings[0];
   $('.highlight',title).textContent=strings[1];
   $('.hero-copy p > span').textContent=strings[2];
-  $('span',moreLink).textContent=(front?'اقرأ الخطوات':'تصفّح المهام');
+  $('span',mainLink).textContent=welcome?'اختر موضوع':'جرّب الدرس';
+  $('span',moreLink).textContent=welcome?'فاجئني بدرس':practice?'اقرأ الخطوات':'شوف كل المواضيع';
   $('.cast-position span').textContent=((showing+1).toLocaleString('ar-SA')+' من '+features.length.toLocaleString('ar-SA'));
-  mainLink.dataset.route=front?'practice':id;
-  moreLink.dataset.route=front?'link':'tasks';
+  mainLink.dataset.route=welcome?'tasks':practice?'practice':id;
+  moreLink.dataset.route=welcome?anyLesson():practice?'link':'tasks';
   for(const a of [mainLink,moreLink]) a.href=hashFor(a.dataset.route);
-  $('.hero').classList.toggle('other-feature',!front);
+  $('.hero').classList.toggle('other-feature',!welcome && !practice);
   $('.cast-note').textContent=strings[0]+' '+strings[1];
 }
+moreLink.addEventListener('click',()=>setTimeout(()=>{
+  if(features[showing][0]==='welcome'){ moreLink.dataset.route=anyLesson(); moreLink.href=hashFor(moreLink.dataset.route); }
+}));
+moreLink.dataset.route=anyLesson();
 $('#feature-next').onclick=()=>feature(1);
 $('#feature-prev').onclick=()=>feature(-1);
 $('.cast-nav').hidden=false;
@@ -266,7 +289,7 @@ function lessonFlags(){
 }
 function restoreLesson(){
  const code=location.hash.split('~')[1];
- if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-8][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
+ if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-9][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
  feature(Number(code[0]));
  exercise.stage=Number(code[1]);
  exercise.grants=[code[2]==='1',code[3]==='1'];
