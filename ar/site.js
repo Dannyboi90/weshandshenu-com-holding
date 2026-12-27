@@ -289,7 +289,7 @@ function lessonFlags(){
 }
 function restoreLesson(){
  const code=location.hash.split('~')[1];
- if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-9][0-3][01]{3}[012][01x]{5}[012x]{6}$/.test(code)))return;
+ if(!code || !(/^[0-5][0-3][01]{3}[012][01x]{5}$/.test(code)||/^[0-9][0-3][01]{3}[012][01x]{5}[012x]{6}([012x]{24})?$/.test(code)))return;
  feature(Number(code[0]));
  exercise.stage=Number(code[1]);
  exercise.grants=[code[2]==='1',code[3]==='1'];
