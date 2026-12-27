@@ -323,3 +323,44 @@ html[dir=rtl] .about-places dt{font-family:var(--arabic);line-height:1.5}
  .moments a{flex-direction:column;align-items:flex-start}
  .about-lead img,.about-how img{width:min(100%,360px);margin-inline:auto}
 }
+
+/* Lesson diagrams, second rounds, and "try your own numbers" sliders. */
+.topic.basics{--tint:#dccff0}
+.viz{padding:16px;border:1.7px solid var(--ink);border-radius:var(--curve);margin-block:22px;font-size:16px}
+.viz figcaption{font-weight:650;margin-block-end:12px}
+.viz-row{display:grid;grid-template-columns:minmax(84px,24%) minmax(0,1fr);gap:10px;align-items:center;margin-block-end:8px}
+.viz-tiles{display:flex;flex-wrap:wrap;gap:4px}
+.viz i{font:600 13px/26px Inter,sans-serif;text-align:center}
+.viz-tiles i{width:22px;height:26px;border-radius:5px}
+.viz .ka{background:var(--accent);color:var(--paper)}.viz .kb{background:var(--honey)}.viz .kc{border:2px solid var(--focus);line-height:22px}
+.viz-key{display:flex;gap:8px 18px;flex-wrap:wrap;font-weight:600;margin-block-start:12px}
+.viz-key i{display:inline-block;width:20px;height:20px;border-radius:5px;margin-inline-end:6px;vertical-align:-4px;line-height:20px}.viz-key .kc{line-height:16px}
+.viz-bar{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.viz-bar i{height:26px;border-radius:5px;background:var(--honey);flex:none}.viz-bar.main i{background:var(--accent)}
+.viz table{border-collapse:collapse;width:100%}
+.viz :is(td,th){text-align:start;padding:8px 10px;border-block-end:1px solid var(--line);vertical-align:top}
+.viz-circles{display:flex;gap:24px;align-items:end;flex-wrap:wrap;text-align:center}
+.viz-circles i{display:block;aspect-ratio:1;max-width:100%;border-radius:50%;background:var(--honey);border:6px solid #c98a2b;margin:0 auto 8px}
+dialog summary{font-size:18px;letter-spacing:-.02em;cursor:pointer;padding-block:12px;min-height:44px}
+dialog details p{margin-block-end:8px}
+.play label{display:block;font-weight:600;margin-block-start:10px}
+.play input{display:block;width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer}
+.play output{display:block;padding:14px 18px;margin-block-start:10px;border-inline-start:5px solid var(--accent);background:#e8f4e8;font-weight:550}
+.iraqi{border:2px dashed var(--accent);border-radius:var(--curve);padding:4px 18px 16px;margin-block:28px}.iraqi h3{margin-block-start:12px}
+.source ul{list-style:none;margin:0;padding:0}.source li{padding-block:6px}
+.lesson-take+.textlink,.iraqi+.textlink,.play+.textlink,.source+.textlink,details+.textlink{margin-block-start:18px}
+@media(min-width:961px) and (max-width:1199px){.topics{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .topics li:nth-child(-n+3) .topic[aria-current]:before,.topics li:nth-child(-n+3) .topic[aria-current]:after{content:none}}
+@media(min-width:1200px){.topics{grid-template-columns:repeat(5,minmax(0,1fr))}.topic-label{padding-inline:14px 10px}}
+@media(max-width:960px){
+ .topics li:nth-child(-n+4) .topic[aria-current]:before,.topics li:nth-child(-n+4) .topic[aria-current]:after{content:none}
+ /* The fifth tile fills its row lying down, so it is no taller than the others. */
+ .topics li:nth-child(5){grid-column:1/-1}
+ .topics li:nth-child(5) .topic{flex-direction:row;align-items:stretch}
+ .topics li:nth-child(5) img{width:42%;height:auto;align-self:center;margin:8px 3%}
+ .topics li:nth-child(5) .topic-label{border-top:0;border-inline-start:2.5px solid var(--ink);border-radius:0;border-start-end-radius:8px;border-end-end-radius:8px;justify-content:center}
+ .topics li:nth-child(5) .topic-count{margin-top:0}}
+@media(max-width:600px){.viz{padding:12px}.viz :is(td,th){padding:8px 5px;overflow-wrap:anywhere}
+ .viz-row{grid-template-columns:minmax(0,1fr);gap:3px;margin-block-end:12px}}
+.small+.quick{margin-block-start:24px}
+.source [dir=ltr] .ext{transform:none}
